@@ -1,0 +1,29 @@
+# ExcelMapper
+
+> ExcelMapper is an MIT-licensed .NET library for mapping Excel workbooks (.xlsx and .xls) to and from C# objects using NPOI. The NuGet package is ExcelMapper and the namespace is Ganss.Excel.
+
+The library targets .NET Standard 2.0 and .NET Framework 4.6.2. By default, it maps worksheet headers to property names case-insensitively. Use column attributes or fluent configuration to customize mappings. Public column indexes are one-based, while row settings such as HeaderRowNumber are zero-based.
+
+## Key capabilities
+
+Use `Fetch<T>` and `Save` to read and write workbooks, or `FetchAsync<T>` and `SaveAsync` for asynchronous file and stream operations. Select worksheets by name or index.
+
+Configure mappings with attributes such as `[Column]`, `[Ignore]`, and `[DataFormat]`, or use `AddMapping<T>` with `SetPropertyUsing` and `SetCellUsing` for custom conversion. Use the non-generic `Fetch` overloads for dynamic rows.
+
+## Documentation
+
+- [Full LLM reference](llms-full.txt): Single-file guide with examples, advanced mapping options, and common pitfalls.
+
+- [README](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/README.md): Usage examples for reading and writing workbooks, configuring mappings, and working with dynamic objects, records, nested objects, formulas, JSON, and custom converters.
+- [NuGet package](https://www.nuget.org/packages/ExcelMapper): Installation commands, published versions, and package dependencies.
+
+## API reference
+
+- [ExcelMapper public API](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/ExcelMapper/ExcelMapper.cs): XML documentation and overloads for Fetch, FetchAsync, Save, SaveAsync, and mapping configuration.
+- [Mapping attributes](https://github.com/tonyqus/ExcelMapper/tree/master/ExcelMapper/Attributes): Attributes for column selection, ignored properties, data formats, formulas, and JSON.
+
+## Optional
+
+- [NUnit examples](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/ExcelMapper.Tests/Tests.cs): Examples of round trips, asynchronous file and stream usage, and mapping edge cases.
+- [Contributor guidance](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/AGENTS.md): Repository layout, build and test commands, and compatibility guidance.
+- [License](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/LICENSE): MIT license text.
