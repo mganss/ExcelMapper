@@ -10,6 +10,8 @@
 
 A library to map [POCO](https://en.wikipedia.org/wiki/Plain_Old_CLR_Object) objects to Excel files.
 
+> **Using an AI coding assistant?** Use [`llms.txt`](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/llms.txt) for a documentation index or [`llms-full.txt`](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/llms-full.txt) for API guidance and code examples.
+
 ## Features
 
 * Read and write Excel files

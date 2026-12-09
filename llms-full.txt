@@ -1,0 +1,150 @@
+# ExcelMapper full reference
+
+> ExcelMapper maps Excel workbooks to and from .NET objects using NPOI. It supports .xlsx (XSSF) and .xls (HSSF), and targets netstandard2.0 and net462.
+
+## Installation and quick start
+
+Install the NuGet package with `dotnet add package ExcelMapper` and import `Ganss.Excel`.
+
+```csharp
+using System.Linq;
+using Ganss.Excel;
+
+var products = new ExcelMapper("products.xlsx").Fetch<Product>().ToList();
+new ExcelMapper().Save("output.xlsx", products, "Products");
+
+public class Product
+{
+    public string Name { get; set; }
+
+    [Column("Units")]
+    public int Quantity { get; set; }
+
+    public decimal Price { get; set; }
+}
+```
+
+By default, `Fetch<T>()` uses the first worksheet and matches header names to property names case-insensitively. NPOI detects the workbook format from the input workbook. When creating a legacy workbook, pass `xlsx: false` to the save overload.
+
+## Files, streams, and worksheets
+
+- Use `Fetch<T>` and `Save` for synchronous operations. Use `FetchAsync<T>` and `SaveAsync` for asynchronous file and stream overloads.
+- Select a worksheet by name or by zero-based index. The default index is 0.
+- Reuse the mapper that loaded a workbook when saving edits back to an existing workbook and preserving its formatting.
+- Object tracking is enabled by default. To update tracked rows, fetch using a mapper instance, modify the fetched objects, then call `Save` on the same instance. Set `TrackObjects = false` when tracking is unnecessary.
+
+```csharp
+var mapper = new ExcelMapper();
+var products = (await mapper.FetchAsync<Product>("products.xlsx", "Products")).ToList();
+await new ExcelMapper().SaveAsync("output.xlsx", products, "Products");
+```
+
+To read and write streams, import `System.IO`. Here the source stream is positioned at the start of the workbook. Rewind the output before handing it to a reader.
+
+```csharp
+using var input = File.OpenRead("products.xlsx");
+var rows = (await new ExcelMapper().FetchAsync<Product>(input, 0)).ToList();
+
+using var output = new MemoryStream();
+await new ExcelMapper().SaveAsync(output, rows, "Products", xlsx: true);
+output.Position = 0;
+```
+
+Call `FetchSheetNames()` after loading a workbook to list its sheets. Pass `ignoreHidden: true` to filter sheets marked hidden by NPOI.
+
+```csharp
+var workbook = new ExcelMapper("products.xlsx");
+var sheetNames = workbook.FetchSheetNames(ignoreHidden: true).ToList();
+var rowsByName = workbook.Fetch<Product>("Products").ToList();
+var rowsByIndex = workbook.Fetch<Product>(0).ToList();
+```
+
+## Column and row mapping
+
+- Use `[Column("Units")]` or `mapper.AddMapping<Product>("Units", p => p.Quantity)` for headers that differ from property names.
+- For headerless sheets, set `HeaderRow = false` and map properties explicitly by position. Use one-based indexes such as `[Column(1)]` or Excel letters such as `[Column(Letter = "C")]`.
+- `HeaderRowNumber`, `MinRowNumber`, and `MaxRowNumber` use zero-based row numbers. The header may be outside the configured data range.
+- Use `NormalizeUsing` to transform header names before matching. The generic overload configures normalization for a specific type.
+- Use `[Ignore]` or `mapper.Ignore<Product>(p => p.Price)` to skip a property.
+- To read a single column into multiple properties, mark the additional mappings with `MappingDirections.ExcelToObject` or `.FromExcelOnly()` so one mapping controls the written cell.
+- `CreateMissingHeaders` defaults to `false`. Enable it to add missing name-based headers when saving to an existing header row.
+
+### Attribute example
+
+```csharp
+using System;
+using System.Collections.Generic;
+using Ganss.Excel;
+
+public class Order
+{
+    [Column("Order ID")]
+    public int Id { get; set; }
+
+    [Column(Letter = "B")]
+    public string Customer { get; set; }
+
+    [DataFormat("yyyy-mm-dd")]
+    public DateTime OrderDate { get; set; }
+
+    [Column("Total")]
+    public decimal Total { get; set; }
+
+    [Column("Total", MappingDirections.ExcelToObject)]
+    public string RawTotalText { get; set; }
+
+    [FormulaResult]
+    public string CalculatedTax { get; set; }
+
+    [Json]
+    public Dictionary<string, string> Metadata { get; set; }
+
+    [Ignore]
+    public string InternalNotes { get; set; }
+}
+```
+
+## Conversion, formatting, and formulas
+
+- `SetPropertyUsing` customizes conversion from Excel into a property. `SetCellUsing` customizes how a property is written into an NPOI cell. Both can be attached to the mapping returned by `AddMapping<T>`.
+- Use `[DataFormat]` for built-in format IDs or custom format strings such as `"0.00%"`.
+- A formula cell usually maps to its formula text for string properties and to its result for other property types. Use `[FormulaResult]` or `.AsFormulaResult()` to read the result into a string.
+- Use `[Formula]` or `.AsFormula()` to write a string as a formula. Pass formula text such as `A1+B1` without the leading equals sign.
+- Use `[Json]` or `.AsJson()` to map a JSON cell to an object or a list.
+
+### Custom converter example
+
+This example expects invariant-culture prices on import and writes a numeric cell on export. Use `[DataFormat]` to control its display separately.
+
+```csharp
+using System;
+using System.Globalization;
+using Ganss.Excel;
+
+var mapper = new ExcelMapper("products.xlsx");
+mapper.AddMapping<Product>("Price", p => p.Price)
+    .SetPropertyUsing(value => decimal.Parse(
+        Convert.ToString(value, CultureInfo.InvariantCulture),
+        NumberStyles.Number,
+        CultureInfo.InvariantCulture))
+    .SetCellUsing<decimal>((cell, price) => cell.SetCellValue((double)price));
+```
+
+## Dynamic objects, records, and nested objects
+
+- Call `Fetch()` without a type argument to read dynamic rows as `ExpandoObject` instances. With headers disabled, dynamic property names follow Excel column letters. The `__indexes__` property stores column positions.
+- Nested objects can map to worksheet columns by convention. A custom factory registered with `CreateInstance<T>` can construct a mapped type that otherwise cannot be instantiated, such as an interface.
+- For record types without a default constructor, ExcelMapper uses the constructor with the most parameters. Mapped properties must have matching constructor parameter names, ignoring case. Other parameters receive their type's default value.
+
+## Dependency reference
+
+The current library project references NPOI 2.8.1. Check the project file for the source checkout and NuGet metadata for the specific ExcelMapper release you install.
+
+## Source references
+
+- [README and examples](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/README.md)
+- [ExcelMapper API and XML comments](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/ExcelMapper/ExcelMapper.cs)
+- [ColumnInfo mapping and conversion API](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/ExcelMapper/ColumnInfo.cs)
+- [NUnit usage examples](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/ExcelMapper.Tests/Tests.cs)
+- [NuGet package](https://www.nuget.org/packages/ExcelMapper)
+- [Project file and dependency versions](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/ExcelMapper/ExcelMapper.csproj)
