@@ -12,6 +12,8 @@ A library to map [POCO](https://en.wikipedia.org/wiki/Plain_Old_CLR_Object) obje
 
 > **Using an AI coding assistant?** Use [`llms.txt`](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/llms.txt) for a documentation index or [`llms-full.txt`](https://raw.githubusercontent.com/tonyqus/ExcelMapper/master/llms-full.txt) for API guidance and code examples.
 
+> **Contributing?** See [`AGENTS.md`](AGENTS.md) for the repository layout, build and test commands, and coding guidance.
+
 ## Features
 
 * Read and write Excel files
