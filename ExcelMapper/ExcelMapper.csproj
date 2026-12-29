@@ -37,7 +37,7 @@
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
     <PackageReference Include="NPOI" Version="2.8.2" />
     <!-- Needed at runtime by NPOI, whose package excludes SkiaSharp.dll (#390, nissl-lab/npoi#1877) -->
-    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
